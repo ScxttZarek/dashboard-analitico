@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Analítico</title>
+  <style>
+    :root { --bg: #f8f9fa; --surface: #fff; --text: #1a1a1a; --text-secondary: #6b7280; --border: #e5e7eb; --accent: #2563eb; --accent-hover: #1d4ed8; --success: #16a34a; --warning: #d97706; --danger: #dc2626; }
+    [data-theme="dark"] { --bg: #111827; --surface: #1f2937; --text: #f9fafb; --text-secondary: #9ca3af; --border: #374151; --accent: #3b82f6; --accent-hover: #60a5fa; --success: #22c55e; --warning: #f59e0b; --danger: #ef4444; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; transition: background 0.3s, color 0.3s; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+    h1 { font-size: 1.5rem; font-weight: 600; }
+    .theme-toggle { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-size: 0.875rem; transition: background 0.2s; }
+    .theme-toggle:hover { background: var(--border); }
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; }
+    .metric-label { font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem; }
+    .metric-value { font-size: 1.75rem; font-weight: 600; }
+    .metric-change { font-size: 0.875rem; margin-top: 0.25rem; }
+    .positive { color: var(--success); } .negative { color: var(--danger); }
+    .chart-container { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; margin-bottom: 2rem; }
+    canvas { width: 100%; height: 300px; }
+    .table-container { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 0.75rem 1.25rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg); font-weight: 600; font-size: 0.875rem; color: var(--text-secondary); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--bg); }
+    .status-badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 500; }
+    .status-active { background: var(--success); color: white; }
+    .status-pending { background: var(--warning); color: white; }
+    .status-inactive { background: var(--text-secondary); color: white; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header><h1>Dashboard Analítico</h1><button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button></header>
+    <div class="metrics-grid">
+      <div class="metric-card"><div class="metric-label">Receita Total</div><div class="metric-value">R$ 84.250</div><div class="metric-change positive">↑ 12.5% vs mês anterior</div></div>
+      <div class="metric-card"><div class="metric-label">Usuários Ativos</div><div class="metric-value">2.847</div><div class="metric-change positive">↑ 8.2% vs mês anterior</div></div>
+      <div class="metric-card"><div class="metric-label">Taxa de Conversão</div><div class="metric-value">3.42%</div><div class="metric-change negative">↓ 0.8% vs mês anterior</div></div>
+      <div class="metric-card"><div class="metric-label">Tempo Médio</div><div class="metric-value">4m 32s</div><div class="metric-change positive">↑ 15s vs mês anterior</div></div>
+    </div>
+    <div class="chart-container"><h2 style="font-size: 1.125rem; margin-bottom: 1rem;">Vendas Mensais</h2><canvas id="salesChart"></canvas></div>
+    <div class="table-container">
+      <table><thead><tr><th>Projeto</th><th>Status</th><th>Progresso</th><th>Responsável</th></tr></thead>
+      <tbody>
+        <tr><td>Redesign do Site</td><td><span class="status-badge status-active">Ativo</span></td><td>75%</td><td>Ana Silva</td></tr>
+        <tr><td>App Mobile</td><td><span class="status-badge status-pending">Pendente</span></td><td>40%</td><td>Carlos Souza</td></tr>
+        <tr><td>API Backend</td><td><span class="status-badge status-active">Ativo</span></td><td>90%</td><td>Marina Costa</td></tr>
+        <tr><td>Migração Cloud</td><td><span class="status-badge status-inactive">Inativo</span></td><td>10%</td><td>Pedro Santos</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <script>
+    function toggleTheme() { const html = document.documentElement; const current = html.getAttribute("data-theme"); const next = current === "dark" ? "light" : "dark"; html.setAttribute("data-theme", next); localStorage.setItem("theme", next); updateThemeButton(); }
+    function updateThemeButton() { const btn = document.querySelector(".theme-toggle"); const isDark = document.documentElement.getAttribute("data-theme") === "dark"; btn.textContent = isDark ? "☀️ Light Mode" : "🌙 Dark Mode"; }
+    const savedTheme = localStorage.getItem("theme") || "light"; document.documentElement.setAttribute("data-theme", savedTheme);
+    const canvas = document.getElementById("salesChart"); const ctx = canvas.getContext("2d");
+    function drawChart() {
+      const dpr = window.devicePixelRatio || 1; const rect = canvas.getBoundingClientRect(); canvas.width = rect.width * dpr; canvas.height = rect.height * dpr; ctx.scale(dpr, dpr);
+      const width = rect.width; const height = rect.height; const padding = 40;
+      const data = [65000,72000,58000,84000,79000,91000]; const months = ["Jan","Fev","Mar","Abr","Mai","Jun"]; const max = Math.max(...data)*1.2;
+      ctx.clearRect(0, 0, width, height);
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark"; const barColor = isDark ? "#3b82f6" : "#2563eb"; const textColor = isDark ? "#9ca3af" : "#6b7280"; const gridColor = isDark ? "#374151" : "#e5e7eb";
+      ctx.strokeStyle = gridColor; ctx.lineWidth = 1;
+      for (let i=0; i<=4; i++) { const y = padding + (height - padding*2) * (i/4); ctx.beginPath(); ctx.moveTo(padding, y); ctx.lineTo(width - padding, y); ctx.stroke(); const val = max - (max * i / 4); ctx.fillStyle = textColor; ctx.font = "12px sans-serif"; ctx.textAlign = "right"; ctx.fillText(Math.round(val).toLocaleString(), padding - 10, y + 4); }
+      const barWidth = (width - padding*2) / data.length * 0.7; const barGap = (width - padding*2) / data.length;
+      data.forEach((v, idx) => { const h = (height - padding*2) * (v / max); const x = padding + idx * barGap + (barGap - barWidth) / 2; const y = height - padding - h; ctx.fillStyle = barColor; ctx.fillRect(x, y, barWidth, h); ctx.fillStyle = textColor; ctx.font = "12px sans-serif"; ctx.textAlign = "center"; ctx.fillText(months[idx], x + barWidth/2, height - padding + 20); });
+    }
+    const origToggle = toggleTheme; toggleTheme = function() { origToggle(); drawChart(); };
+    window.addEventListener("resize", drawChart); updateThemeButton(); drawChart();
+  </script>
+</body>
+</html>
