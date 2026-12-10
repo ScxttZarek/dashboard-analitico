@@ -62,6 +62,7 @@
     function drawChart() {
       const dpr = window.devicePixelRatio || 1; const rect = canvas.getBoundingClientRect(); canvas.width = rect.width * dpr; canvas.height = rect.height * dpr; ctx.scale(dpr, dpr);
       const width = rect.width; const height = rect.height; const padding = 40;
+      if (width <= padding * 2 || height <= padding * 2) return;
       const data = [65000,72000,58000,84000,79000,91000]; const months = ["Jan","Fev","Mar","Abr","Mai","Jun"]; const max = Math.max(...data)*1.2;
       ctx.clearRect(0, 0, width, height);
       const isDark = document.documentElement.getAttribute("data-theme") === "dark"; const barColor = isDark ? "#3b82f6" : "#2563eb"; const textColor = isDark ? "#9ca3af" : "#6b7280"; const gridColor = isDark ? "#374151" : "#e5e7eb";
